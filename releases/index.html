@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Releases — Ember Inference Engine</title>
+  <meta name="description" content="Public release ledger for Ember Inference Engine: v0.4.1 (18,554.6 tok/s @ 600 W, 1h23m warm self-export, native NVML telemetry, Genta Mission Control) and v0.4.0 (k4 Shadow EPLB, 180.0M Two-Tier KV)." />
+  <link rel="canonical" href="https://ember-inference-engine.github.io/releases/" />
+  <meta property="og:title" content="Ember Releases — v0.4.1 &amp; v0.4.0" />
+  <meta property="og:description" content="Standalone Apache-2.0 Linux binaries, Docker images, signed packages, and full SM120a self-export snapshots." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ember-inference-engine.github.io/releases/" />
+  <meta property="og:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ember Releases — v0.4.1 &amp; v0.4.0" />
+  <meta name="twitter:description" content="Standalone Apache-2.0 Linux binaries, Docker images, signed packages, and full SM120a self-export snapshots." />
+  <meta name="twitter:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <link rel="stylesheet" href="../styles/common.css" />
+</head>
+<body class="subpage">
+  <header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../" aria-label="Ember Home">
+      <img class="nav-wordmark" src="../assets/ember-wordmark.svg" alt="ember" />
+      <img class="nav-craft" src="../assets/ember-craft.png" alt="" />
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="../benchmarks/">Benchmarks</a> <a href="../architecture/">Architecture</a> <a href="../papers/">Papers</a> <a href="../releases/" class="active">Releases</a> <a href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub</a> <a href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face</a>
+    </nav>
+  </div>
+</header>
+  <main class="page-wrap">
+    <p class="page-kicker">RELEASE LEDGER · APACHE-2.0</p>
+    <h1 class="page-title">Public Releases</h1>
+    <p class="page-lead">
+      Every public release ships a standalone Linux x86-64 binary (~16 MB), minimal container image (~48 MB),
+      signed SM120a package, primary-receipt benchmark CSVs, and complete Apache-2.0 self-export source snapshots.
+    </p>
+
+    <section class="section">
+      <h2>Ember <code>v0.4.1</code> — December 2026 (Current Public Release)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Metric / Milestone</th><th>Verified Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Multi-Turn Coding (325 W)</td><td class="hi">582.5 @ C=1 · 1,974.7 @ C=16 · 14,670.7 tok/s @ C=1024</td></tr>
+            <tr><td>Multi-Turn Coding (600 W warm)</td><td class="hi">595.2 @ C=1 · 3,245.0 @ C=32 · 18,554.6 tok/s @ C=1024</td></tr>
+            <tr><td>Warm Self-Export Kit</td><td class="jade">1h 23m 32s end-to-end (285 graphs, -58.4% comm.pcie pruning)</td></tr>
+            <tr><td>Telemetry &amp; Dashboard</td><td class="wrap">Native NVML /metrics (power, clocks, VF offsets) + redesigned Genta Mission Control</td></tr>
+            <tr><td>Runtime Hardening</td><td class="wrap">Per-lane error isolation, paged-pool rebalance guards, SM120a W4A8 M64 tuning, 0-copy proxy fast paths</td></tr>
+            <tr><td>Quality &amp; Pack Gates</td><td class="jade">58/58 logits (0 flips) · 57/58 GSM8K · 8/8 32k–256k NIAH · ember seal VERIFIED</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pill-row">
+        <a class="pill" href="https://github.com/ember-inference-engine/ember/releases/tag/v0.4.1" target="_blank" rel="noopener">GitHub v0.4.1 Release ↗</a>
+        <a class="pill" href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face Package ↗</a>
+        <a class="pill" href="../benchmarks/">Full v0.4.1 Benchmarks</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Ember <code>v0.4.0</code> — December 2026</h2>
+      <p>
+        113 merged PRs introducing live elastic <code>k4</code> Shadow Expert Load Balancing (<code>--ep-shadow auto</code>,
+        <code>15.9%–23.9%</code> remote expert deflection), <code>-6.68 GiB</code> fleet VRAM reclamation expanding Two-Tier KV
+        to <code>180.0M</code> live tokens, 100+ Blackwell SM120a kernel upgrades, speculative <code>response_format=json_schema</code>,
+        and the completed 11.5-hour 240-agent live soak (<code>198,584</code> requests, <code>0</code> server faults).
+      </p>
+      <div class="pill-row">
+        <a class="pill" href="https://github.com/ember-inference-engine/ember/releases/tag/v0.4.0" target="_blank" rel="noopener">GitHub v0.4.0 Release ↗</a>
+        <a class="pill" href="../assets/dual_catalog_dp4_ep4_v040.pdf">Technical Report v2 PDF ↓</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div>EMBER INFERENCE ENGINE · APACHE-2.0 · DAVID SLUYS</div>
+    <div>
+      <a class="inline-link" href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub</a> ·
+      <a class="inline-link" href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face</a> ·
+      <a class="inline-link" href="https://discord.gg/ebasbwX28" target="_blank" rel="noopener">Discord</a> ·
+      <a class="inline-link" href="../sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ember — Dual-Catalog DP4-EP4 + CP4 Inference Engine for PCIe Blackwell</title>
+  <meta name="description" content="Standalone Apache-2.0 Rust/CUDA inference engine for DeepSeek-V4.1-Flash on 4x RTX PRO 6000 Blackwell PCIe GPUs (Gen4 & Gen5, no NVLink): 582.5-595.2 tok/s at C=1, up to 18,554.6 tok/s at C=1024 (measured on PCIe Gen4), 180.0M Two-Tier KV." />
+  <link rel="canonical" href="https://ember-inference-engine.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ember — Dual-Catalog DP4-EP4 + CP4 Inference Engine" />
+  <meta property="og:description" content="582.5-595.2 tok/s at C=1 to 18,554.6 tok/s at C=1024 on 4x PCIe Blackwell GPUs (measured on Gen4; Gen5 ready). Zero NVLink, zero Python, 180.0M live KV tokens." />
+  <meta property="og:url" content="https://ember-inference-engine.github.io/" />
+  <meta property="og:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ember — Dual-Catalog DP4-EP4 + CP4 Inference Engine" />
+  <meta name="twitter:description" content="Zero-latency-tax MoE serving on commodity PCIe Blackwell GPUs. Standalone ~16 MB Rust/CUDA binary." />
+  <meta name="twitter:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <link rel="stylesheet" href="styles/common.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Ember Inference Engine",
+  "alternateName": [
+    "Ember",
+    "Dual-Catalog DP4-EP4 + CP4"
+  ],
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux x86_64",
+  "softwareVersion": "0.4.1",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "url": "https://ember-inference-engine.github.io/",
+  "codeRepository": "https://github.com/ember-inference-engine/ember",
+  "author": {
+    "@type": "Person",
+    "name": "David Sluys"
+  },
+  "description": "Standalone Apache-2.0 Rust/CUDA inference engine for DeepSeek-V4.1-Flash on 4x NVIDIA RTX PRO 6000 Blackwell PCIe GPUs (Gen4 & Gen5, no NVLink). Dual-Catalog TP4 <-> DP4-EP4 + CP4 elastic parallelism scaling from 582.5-595.2 tok/s at C=1 to 14,670.7 tok/s (325 W) / 18,554.6 tok/s (600 W) at C=1024 (measured on PCIe Gen4 x16) with 180.0M Two-Tier KV."
+}
+  </script>
+</head>
+<body class="landing">
+  <canvas id="orbital-canvas" aria-hidden="true"></canvas>
+  <div class="space-grain" aria-hidden="true"></div>
+  <div class="space-vignette" aria-hidden="true"></div>
+
+  <main class="sr-only">
+    <h1>Ember Inference Engine — Dual-Catalog DP4-EP4 + CP4 for DeepSeek-V4.1-Flash</h1>
+    <p>
+      Ember is a standalone Apache-2.0 Rust and CUDA inference engine linking only libcuda.so.1 (about 16 MB Linux binary,
+      zero Python, PyTorch, or NCCL at serve time) built for 4x NVIDIA RTX PRO 6000 Blackwell Workstation PCIe GPUs (Gen4 and Gen5) with no NVLink. All published reference benchmarks were measured on PCIe Gen4 x16 direct CPU root ports with no PCIe switch.
+    </p>
+    <p>
+      One signed 285-graph CUDA package seamlessly switches between Narrow TP4 at low concurrency (0.00 ms / 0 B widen,
+      0.42-2.79 ms consolidate) and Wide DP4-EP4 + CP4 up to C=1024: 582.5 tok/s at C=1 and 14,670.7 tok/s at C=1024 at 325 W/card,
+      and 595.2 tok/s at C=1 to 18,554.6 tok/s at C=1024 at 600 W/card (+250 MHz core / +6000 MHz memory NVML VF offsets),
+      backed by 180.0M Two-Tier KV tokens (40.3M GDDR7 + 139.7M Host-NUMA CUDA VMM) and live k4 Shadow Expert Load Balancing.
+    </p>
+  </main>
+
+  <header class="hero-top">
+    <div><span class="status-dot" aria-hidden="true"></span>EMBER · DUAL-CATALOG DP4-EP4 + CP4</div>
+    <nav class="top-links" aria-label="Quick links">
+      <a href="benchmarks/">Benchmarks</a>
+      <a href="architecture/">Architecture</a>
+      <a href="papers/">Papers</a>
+      <a href="releases/">Releases</a>
+    </nav>
+  </header>
+
+  <div class="waypoint-layer" aria-label="Interactive telemetry waypoints">
+    <a class="waypoint waypoint--ember" href="benchmarks/">
+      <span class="wp-cross" aria-hidden="true"></span>
+      <span class="wp-meta">
+        <span class="wp-label">Benchmarks</span>
+        <span class="wp-stat">595.2 @ C=1 · 18,554.6 @ C=1024</span>
+      </span>
+    </a>
+
+    <a class="waypoint" href="architecture/">
+      <span class="wp-cross" aria-hidden="true"></span>
+      <span class="wp-meta">
+        <span class="wp-label">Dual-Catalog</span>
+        <span class="wp-stat">0.00 ms TP4 ↔ DP4-EP4 · 180M KV</span>
+      </span>
+    </a>
+
+    <a class="waypoint waypoint--gold" href="papers/">
+      <span class="wp-cross" aria-hidden="true"></span>
+      <span class="wp-meta">
+        <span class="wp-label">Technical Report</span>
+        <span class="wp-stat">Zenodo DOI 10.5281/zenodo.25412470</span>
+      </span>
+    </a>
+
+    <a class="waypoint waypoint--jade" href="benchmarks/#mission-control">
+      <span class="wp-cross" aria-hidden="true"></span>
+      <span class="wp-meta">
+        <span class="wp-label">Mission Control</span>
+        <span class="wp-stat">11.5h · 198,584 req · 0 faults</span>
+      </span>
+    </a>
+  </div>
+
+  <section class="hero-center" aria-label="Ember release highlight">
+    <a class="craft-beacon" href="releases/">
+      <img src="assets/ember-craft.png" alt="Ember titanium spacecraft" />
+      <span class="beacon-divider" aria-hidden="true"></span>
+      <span class="beacon-text">v0.4.1 <em>SM120a · PCIe Blackwell</em></span>
+    </a>
+    <div class="hero-whisper">
+      Zero-latency-tax MoE serving · 4× RTX PRO 6000 Blackwell · No NVLink · ~16 MB Rust/CUDA
+    </div>
+  </section>
+
+  <div class="hero-bottom-left">
+    <div class="brand-lockup">
+      <img class="brand-wordmark" src="assets/ember-wordmark.svg" alt="ember" />
+      <span class="brand-tagline">Rust · CUDA · Apache-2.0</span>
+    </div>
+    <nav class="hud-actions" aria-label="Primary actions">
+      <a class="hud-btn hud-btn--accent" href="benchmarks/">Benchmarks</a>
+      <a class="hud-btn" href="architecture/">Architecture</a>
+      <a class="hud-btn" href="papers/">Paper PDF</a>
+      <a class="hud-btn" href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="hud-btn" href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face ↗</a>
+    </nav>
+  </div>
+
+  <aside class="hero-bottom-right" aria-label="Reference telemetry">
+    <div><strong>180.0M</strong> LIVE KV (40.3M GDDR7 + 139.7M VMM)</div>
+    <div><strong>4× RTX PRO 6000</strong> · PCIe (BENCHED ON GEN4) · 325W / 600W</div>
+    <div>DEEPSEEK-V4.1-FLASH · 285 SIGNED GRAPHS</div>
+  </aside>
+
+  <script src="assets/orbital.js" defer></script>
+</body>
+</html>

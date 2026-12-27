@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Architecture — Ember Dual-Catalog TP4 ↔ DP4-EP4 + CP4</title>
+  <meta name="description" content="How Ember eliminates the latency-throughput trade-off on commodity PCIe Blackwell GPUs: single-head MLA KV invariance, 0.00 ms Narrow->Wide escalation, 180.0M Two-Tier Host-NUMA VMM KV, k4 Shadow EPLB, HeteroMain, and SA-16 exact speculation." />
+  <link rel="canonical" href="https://ember-inference-engine.github.io/architecture/" />
+  <meta property="og:title" content="Ember Architecture — Dual-Catalog Elastic Parallelism" />
+  <meta property="og:description" content="Zero-copy weight sharing, 0.00 ms Narrow->Wide mode flip, 180.0M Two-Tier KV, and live k4 Shadow EPLB in a ~16 MB Rust/CUDA binary." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ember-inference-engine.github.io/architecture/" />
+  <meta property="og:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ember Architecture — Dual-Catalog Elastic Parallelism" />
+  <meta name="twitter:description" content="Zero-copy weight sharing, 0.00 ms Narrow->Wide mode flip, 180.0M Two-Tier KV, and live k4 Shadow EPLB in a ~16 MB Rust/CUDA binary." />
+  <meta name="twitter:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <link rel="stylesheet" href="../styles/common.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Dual-Catalog Elastic Parallelism (TP4 <-> DP4-EP4 + CP4) Architecture",
+  "author": {
+    "@type": "Person",
+    "name": "David Sluys"
+  },
+  "url": "https://ember-inference-engine.github.io/architecture/",
+  "about": [
+    "DeepSeek-V4.1-Flash",
+    "Multi-Head Latent Attention",
+    "Mixture-of-Experts",
+    "DP4-EP4",
+    "PCIe Blackwell",
+    "Blackwell SM120a"
+  ]
+}
+  </script>
+</head>
+<body class="subpage">
+  <header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../" aria-label="Ember Home">
+      <img class="nav-wordmark" src="../assets/ember-wordmark.svg" alt="ember" />
+      <img class="nav-craft" src="../assets/ember-craft.png" alt="" />
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="../benchmarks/">Benchmarks</a> <a href="../architecture/" class="active">Architecture</a> <a href="../papers/">Papers</a> <a href="../releases/">Releases</a> <a href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub</a> <a href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face</a>
+    </nav>
+  </div>
+</header>
+  <main class="page-wrap">
+    <p class="page-kicker">SYSTEM ARCHITECTURE · SM120a PCIE BLACKWELL</p>
+    <h1 class="page-title">Dual-Catalog Elastic Parallelism</h1>
+    <p class="page-lead">
+      Ember is a standalone <strong>~16 MB Rust/CUDA binary</strong> linking only <code>libcuda.so.1</code> — zero Python,
+      PyTorch, or NCCL at serve time. One signed <code>285</code>-graph package eliminates the static TP4 vs DP4-EP4 trade-off
+      on commodity PCIe servers without NVLink (PCIe Gen4 and Gen5; reference receipts measured on PCIe Gen4 ×16, with PCIe Gen5 ×16 doubling P2P and Host-NUMA VMM bandwidth).
+    </p>
+
+    <figure class="figure-card">
+      <img src="../assets/fig2_dual_catalog_arch.svg" alt="Dual-Catalog Architecture diagram showing shared 96-expert-per-rank arenas serving Narrow TP4, Wide DP4-EP4, and CP4 prefill over identical single-head MLA KV pages" />
+      <figcaption class="figure-caption">
+        <strong>Figure 1 — Dual-Catalog Memory &amp; Graph Architecture.</strong>
+        Single-head MLA KV pages (113,920 B/page) and continuation rows (3,043,840 B/slot) are bit-for-bit identical across
+        Narrow TP4, Wide DP4-EP4, and CP4, sharing all 96 routed experts/rank (67.2 GiB/rank) with zero weight duplication.
+      </figcaption>
+    </figure>
+
+    <section class="section">
+      <h2>1. Why Prior Systems Couldn't Switch Modes</h2>
+      <p>
+        Grouped-Query Attention (GQA) shards KV heads across Tensor-Parallel ranks, so switching parallelism modes requires
+        multi-second stop-the-world KV layout re-sharding. <strong>DeepSeek-V4.1-Flash</strong> uses single-head compressed
+        Multi-Head Latent Attention (MLA), whose paged KV blocks (<code>113,920 B/page</code>) are layout-invariant across
+        TP4, DP4-EP4, and CP4.
+      </p>
+      <p>
+        Combined with in-place EP4-local MoE under TP4 Attention (where TP4 Attention's output AllReduce replicates activations across
+        ranks so each GPU runs its 96 local routed experts with zero EP All-to-All), Ember reduces <code>Narrow → Wide</code> escalation
+        to a <strong><code>0.00 ms / 0 B</code> metadata ownership flip</strong> and <code>Wide → Narrow</code> live consolidation to
+        <strong><code>0.42–2.79 ms</code></strong> of overlapped PCIe P2P whole-page copies.
+      </p>
+      <figure class="figure-card">
+        <img src="../assets/fig3_mode_switch_fsm.svg" alt="Mode-switch finite state machine transitioning between Narrow TP4 and Wide DP4-EP4 with 0.00 ms widen and sub-3 ms consolidate" />
+        <figcaption class="figure-caption">
+          <strong>Figure 2 — Elastic Mode-Switch State Machine.</strong>
+          Hysteresis-guarded Narrow TP4 ↔ Wide DP4-EP4 transitions preserve active sessions, prefix trees, and in-flight continuations.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="section">
+      <h2>2. Five Core Subsystems</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Two-Tier Live KV</div>
+          <div class="kpi-val kpi-val--violet">180.0M</div>
+          <div class="kpi-sub">40.3M GDDR7 + 139.7M pinned Host-NUMA CUDA VMM; compact DSA index planes stay hot in GDDR7.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Live k4 Shadow EPLB</div>
+          <div class="kpi-val kpi-val--ember">15.9–23.9%</div>
+          <div class="kpi-sub">640 fleet shadow slots across 34 active MoE layers deflect remote experts via rollback-safe P2P swaps.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">HeteroMain Overlap</div>
+          <div class="kpi-val">≤ 4096 tok</div>
+          <div class="kpi-sub">Slices long prefills into lockstep strips co-executed alongside sibling-rank decode waves.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Causal SA-16 Speculation</div>
+          <div class="kpi-val kpi-val--jade">T ≥ 0 Exact</div>
+          <div class="kpi-sub">Neural DSpark drafting + filtration-measurable width-16 suffix-automaton verifier with zero sampling bias.</div>
+        </div>
+      </div>
+
+      <h3>Precision Contract (Zero Experimental Shortcuts)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Subsystem</th>
+              <th>Precision &amp; Policy</th>
+              <th>Verification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Decode MoE &amp; EP</td>
+              <td class="wrap">Native NVFP4 / W4A8_MX + MXFP8 EP dispatch/combine; Narrow TP4 AllReduce lossless BF16</td>
+              <td class="jade">58/58 (0 flips) logits parity</td>
+            </tr>
+            <tr>
+              <td>MLA Attention &amp; LM Head</td>
+              <td class="wrap">Full checkpoint BF16 attention, FP32 target logits</td>
+              <td class="jade">57/58 GSM8K · 900/900 Aider</td>
+            </tr>
+            <tr>
+              <td>Prefill MoE / CP4 DMA</td>
+              <td class="wrap">W4A4-MX / MXFP4 dispatch / lossless BF16 DMA (MXFP4 combine &amp; W4A4 verify strictly OFF)</td>
+              <td class="jade">8/8 (100%) 32k–256k NIAH</td>
+            </tr>
+            <tr>
+              <td>Host Engram Tables</td>
+              <td class="wrap">183.11 GiB deduplicated 1× across all 4 ranks (RAM-locked on ≥512 GiB; io_uring NVMe on ≥256 GiB)</td>
+              <td class="jade">100.0% resident in 11.5h soak</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. Quickstart &amp; Open Self-Export Kit</h2>
+      <p>
+        Ember verifies signed packages against an explicit operator-supplied publisher key and boots all 4 GPUs directly:
+      </p>
+      <pre><code># 1. Run via standalone Linux x86-64 binary or ~48 MB container (ghcr.io/ember-inference-engine/ember:v0.4.1)
+./ember serve /path/to/model.safetensors \
+  --publisher /path/to/publisher.json \
+  --ep-shadow auto \
+  --bind 0.0.0.0 --port 8000
+
+# 2. Launch zero-dependency Ember Mission Control
+python3 tools/observability/ember_live.py --target http://127.0.0.1:8000 --port 8899</code></pre>
+      <div class="pill-row">
+        <a class="pill" href="https://github.com/ember-inference-engine/ember/blob/v0.4.1/SELF_EXPORT_RUNBOOK.md" target="_blank" rel="noopener">Self-Export Runbook (1h23m warm) ↗</a>
+        <a class="pill" href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">Ember Source (Apache-2.0) ↗</a>
+        <a class="pill" href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Signed Packages on HF ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div>EMBER INFERENCE ENGINE · APACHE-2.0 · DAVID SLUYS</div>
+    <div>
+      <a class="inline-link" href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub</a> ·
+      <a class="inline-link" href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face</a> ·
+      <a class="inline-link" href="https://discord.gg/ebasbwX28" target="_blank" rel="noopener">Discord</a> ·
+      <a class="inline-link" href="../sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

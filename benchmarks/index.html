@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Benchmarks — Ember v0.4.1 on 4× RTX PRO 6000 Blackwell (PCIe)</title>
+  <meta name="description" content="Verified Ember v0.4.1 benchmarks on 4x NVIDIA RTX PRO 6000 Blackwell PCIe Gen4 x16 GPUs without NVLink: 582.5-595.2 tok/s at C=1, 14,670.7 (325 W) to 18,554.6 tok/s (600 W) at C=1024, lil-bench 1.7.1, Aider 900/900, and 11.5h 240-agent soak." />
+  <link rel="canonical" href="https://ember-inference-engine.github.io/benchmarks/" />
+  <meta property="og:title" content="Ember v0.4.1 Benchmarks — Dual-Catalog DP4-EP4 + CP4" />
+  <meta property="og:description" content="C=1 to C=1024 Pareto scaling on 4x PCIe Blackwell GPUs (measured on Gen4 x16, Gen5 ready) with full wattage and NVML VF disclosure." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ember-inference-engine.github.io/benchmarks/" />
+  <meta property="og:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ember v0.4.1 Benchmarks — Dual-Catalog DP4-EP4 + CP4" />
+  <meta name="twitter:description" content="C=1 to C=1024 Pareto scaling on commodity PCIe Gen4 Blackwell GPUs with full wattage and NVML VF disclosure." />
+  <meta name="twitter:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <link rel="stylesheet" href="../styles/common.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Ember v0.4.1 DeepSeek-V4.1-Flash PCIe Blackwell Benchmarks",
+  "description": "Primary-receipt C=1..1024 multi-turn coding ladder (325 W and 600 W), lil-bench 1.7.1, Aider Polyglot 900/900, and 11.5h 240-agent live soak on 4x NVIDIA RTX PRO 6000 Blackwell PCIe Gen4 x16 GPUs.",
+  "url": "https://ember-inference-engine.github.io/benchmarks/",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "creator": {
+    "@type": "Person",
+    "name": "David Sluys"
+  }
+}
+  </script>
+</head>
+<body class="subpage">
+  <header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../" aria-label="Ember Home">
+      <img class="nav-wordmark" src="../assets/ember-wordmark.svg" alt="ember" />
+      <img class="nav-craft" src="../assets/ember-craft.png" alt="" />
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="../benchmarks/" class="active">Benchmarks</a> <a href="../architecture/">Architecture</a> <a href="../papers/">Papers</a> <a href="../releases/">Releases</a> <a href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub</a> <a href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face</a>
+    </nav>
+  </div>
+</header>
+  <main class="page-wrap">
+    <p class="page-kicker">VERIFIED SILICON RECEIPTS · EMBER v0.4.1</p>
+    <h1 class="page-title">Benchmarks &amp; Live Fleet Telemetry</h1>
+    <p class="page-lead">
+      Every measurement below was recorded on <strong>4× NVIDIA RTX PRO 6000 Blackwell Workstation Edition</strong>
+      (<code>PCIe Gen4 ×16</code> direct CPU root ports, no NVLink, no PCIe switch) serving DeepSeek-V4.1-Flash
+      with live <code>k4</code> Shadow EPLB and <code>180.0M</code>-token Two-Tier KV active.
+    </p>
+
+    <div class="callout callout--ember">
+      <strong>Full Hardware &amp; Clock Disclosure:</strong> Same-host Ember runs use NVML VF offsets
+      <code>+250 MHz</code> core / <code>+6000 MHz</code> memory (<code>16,365 MHz</code> P2 / <code>17,001 MHz</code> max mem
+      vs stock <code>14,001 MHz</code>), ECC off, persistence on, NVIDIA <code>615.71.09</code> open kernel module (CUDA 13.4)
+      with unofficial Workstation P2P + Relaxed Ordering <code>modprobe</code> options on <code>2× AMD EPYC 72F3</code> +
+      <code>512 GB DDR4-3200</code>. Default power cap is <strong><code>325 W/card</code></strong> unless explicitly labeled
+      <strong><code>600 W/card</code></strong> or <strong><code>450 W/card</code></strong>.
+    </div>
+
+    <div class="callout">
+      <strong>PCIe Gen4 Reference Floor — PCIe Gen5 Testers Welcome:</strong> Ember runs on any
+      <code>4× RTX PRO 6000 Blackwell</code> PCIe workstation without NVLink (<code>PCIe Gen4</code> or <code>PCIe Gen5</code>).
+      All numbers below were measured on our <code>PCIe Gen4 ×16</code> reference host; <strong><code>PCIe Gen5 ×16</code></strong>
+      doubles inter-GPU P2P and Host-NUMA VMM bandwidth. If you run a <code>PCIe Gen5</code> 4× RTX PRO 6000 system,
+      we welcome verified <code>lil-bench</code> and multi-turn coding receipts via
+      <a class="inline-link" href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub</a> or
+      <a class="inline-link" href="https://discord.gg/ebasbwX28" target="_blank" rel="noopener">Discord</a>.
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Single-Stream Real Coding (C=1)</div>
+        <div class="kpi-val kpi-val--ember">595.2 tok/s</div>
+        <div class="kpi-sub">600 W warm · 582.5 tok/s @ 325 W</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Fleet Real Coding (C=1024)</div>
+        <div class="kpi-val kpi-val--ember">18,554.6 tok/s</div>
+        <div class="kpi-sub">600 W warm · 14,670.7 tok/s @ 325 W</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Two-Tier Live KV Capacity</div>
+        <div class="kpi-val kpi-val--violet">180.0M tok</div>
+        <div class="kpi-sub">40.3M GDDR7 + 139.7M Host-NUMA VMM</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Aider Polyglot Single-Batch</div>
+        <div class="kpi-val kpi-val--jade">900 / 900</div>
+        <div class="kpi-sub">51.7% pass@1 · 89.6% pass@2 · 0 errors</div>
+      </div>
+    </div>
+
+    <figure class="figure-card">
+      <img src="../assets/ember_v041_pareto_hero.svg" alt="Ember v0.4.1 Dual-Catalog Pareto curve comparing Pure TP4, Pure DP4-EP4, and Ember v0.4.1 at 325 W and 600 W from C=1 to C=1024" />
+      <figcaption class="figure-caption">
+        <strong>Figure 1 — Dual-Catalog Pareto Envelope (C=1 → C=1024).</strong>
+        Pure TP4 saturates at C=128 (4,100.6 tok/s) and pure DP4-EP4 cuts C=1 by 2.12× (221.5 tok/s).
+        Ember tracks Narrow TP4 at low concurrency and scales seamlessly across Wide DP4-EP4 to C=1024.
+      </figcaption>
+    </figure>
+
+    <section class="section">
+      <h2>1. Multi-Turn Coding Agent Ladder (C=1 → C=1024)</h2>
+      <p>
+        Identical <code>--traces real</code> multi-turn coding workload (live prefills + constrained tool-calling grammar masks,
+        <code>0</code> failed turns, <code>0</code> server faults across all rungs):
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fleet C</th>
+              <th>Pure TP4 (450 W)</th>
+              <th>Pure DP4-EP4 (450 W)</th>
+              <th>Ember v0.4.0 (325 W)</th>
+              <th>Ember v0.4.1 (325 W)</th>
+              <th>Ember v0.4.1 (600 W warm)</th>
+              <th>600 W vs 325 W</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>C=1</td><td>469.6</td><td>221.5</td><td>588.6</td><td class="hi">582.5</td><td class="hi">595.2</td><td>+2.2%</td></tr>
+            <tr><td>C=4</td><td>1,088.6</td><td>584.5</td><td>1,195.9</td><td class="hi">1,170.7</td><td class="hi">1,235.8</td><td>+5.6%</td></tr>
+            <tr><td>C=8</td><td>1,513.4</td><td>943.8</td><td>1,504.6</td><td class="hi">1,471.9</td><td class="hi">1,574.4</td><td>+7.0%</td></tr>
+            <tr><td>C=16</td><td>2,000.4</td><td>1,509.4</td><td>1,940.5</td><td class="hi">1,974.7</td><td class="hi">2,127.8</td><td>+7.8%</td></tr>
+            <tr><td>C=32</td><td>2,522.2</td><td>2,191.3</td><td>2,848.5</td><td class="hi">2,766.7</td><td class="hi">3,245.0</td><td>+17.3%</td></tr>
+            <tr><td>C=64</td><td>3,775.4</td><td>3,955.2</td><td>4,524.7</td><td class="hi">4,392.2</td><td class="hi">5,313.0</td><td>+21.0%</td></tr>
+            <tr><td>C=128</td><td>4,100.6</td><td>6,791.0</td><td>6,847.0</td><td class="hi">6,844.6</td><td class="hi">8,272.7</td><td>+20.9%</td></tr>
+            <tr><td>C=256</td><td class="muted">n/a</td><td>6,980.2</td><td>9,563.9</td><td class="hi">9,606.9</td><td class="hi">11,968.7</td><td>+24.6%</td></tr>
+            <tr><td>C=512</td><td class="muted">n/a</td><td class="muted">n/a</td><td>11,696.5</td><td class="hi">11,993.8</td><td class="hi">16,098.5</td><td>+34.2%</td></tr>
+            <tr><td>C=1024</td><td class="muted">n/a</td><td class="muted">n/a</td><td>14,300.4</td><td class="hi">14,670.7</td><td class="hi">18,554.6</td><td>+26.5%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        During the <code>600 W/card</code> warm ladder (<code>12,540</code> turns, <code>0</code> failed), average fleet GPU board power
+        was <code>1,920 W</code> at <code>C=1024</code> (<code>2,258 W</code> max, <code>72 °C</code> max, <code>2,908 / 3,120 MHz</code> SM clocks)
+        and <code>1,745 W</code> at <code>C=1</code> (<code>71 °C</code> max, <code>3,075 MHz</code> avg SM clock).
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>2. Public <code>lil-bench</code> (1.7.1), Pure Decode &amp; Cold CP4 Prefill (325 W/card)</h2>
+      <p>
+        Measured with unmodified pinned <code>local-inference-lab/llm-inference-bench</code> (tag <code>v0.9.1</code>, commit
+        <code>52216d70865a</code>, <code>lil-bench 1.7.1</code> / <code>llm_decode_bench.py 0.8.0</code>):
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>lil-bench Context (v0.4.1, 325 W)</th>
+              <th>C=1 (tok/s)</th>
+              <th>C=8 (agg)</th>
+              <th>C=16 (agg)</th>
+              <th>C=32 (agg)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ctx = 0</td><td class="hi">366.8</td><td>1,254</td><td>1,762</td><td class="hi">2,330</td></tr>
+            <tr><td>ctx = 64k (65,536)</td><td class="hi">343.6</td><td>1,220</td><td>1,701</td><td class="hi">2,250</td></tr>
+            <tr><td>ctx = 128k (131,072)</td><td class="hi">315.5</td><td>1,224</td><td>1,718</td><td class="hi">2,247</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pure Decode (llm_decode_bench.py, ctx=0, 325 W)</th>
+              <th>C=1</th>
+              <th>C=32</th>
+              <th>C=128</th>
+              <th>C=256</th>
+              <th>C=512</th>
+              <th>C=1024</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Ember v0.4.1 Aggregate (tok/s)</td><td>365.4</td><td>2,241.9</td><td>5,441.8</td><td>7,875.0</td><td class="hi">10,777.1</td><td class="hi">13,395.3</td></tr>
+            <tr><td>Ember v0.4.0 Reference (tok/s)</td><td>369.1</td><td>2,283.6</td><td>5,531.3</td><td>8,044.0</td><td>10,669.2</td><td>13,530.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>Cold CP4 Prefill (0 cached tokens, 325 W/card):</strong> <code>32k</code> <strong><code>43,208 tok/s</code></strong>,
+        <code>128k</code> <strong><code>49,329 tok/s</code></strong> (<code>lil-bench</code>; <code>v0.4.0</code> ref <code>51,230 tok/s</code>).
+        NIAH <code>8/8</code> (<code>100%</code>) exact 5-digit recall across <code>32k–256k</code>, reaching
+        <strong><code>49.3–49.7k tok/s</code></strong> cold prefill at <code>256k</code> (<code>5.09 s</code> TTFT,
+        <code>403–419 tok/s</code> CP-sharded KV decode).
+      </p>
+
+      <h3>Published External Reference Points (4× RTX PRO 6000 Blackwell, DeepSeek-V4.1-Flash)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Engine &amp; Receipt</th>
+              <th>SKU · Power · Clocks</th>
+              <th>Live KV</th>
+              <th>C=1 Decode</th>
+              <th>C=32 / 64</th>
+              <th>128k Prefill</th>
+              <th>Max C</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>vLLM 0.34.0 (vllm#67142)</td>
+              <td class="wrap">Max-Q · 300 W · stock</td>
+              <td>1.13M</td>
+              <td>121–128 / 273–292</td>
+              <td class="muted">C=16: 588–652</td>
+              <td class="muted">n/r</td>
+              <td>C=32</td>
+            </tr>
+            <tr>
+              <td>Static TP4 (hyperflare#895)</td>
+              <td class="wrap">WS · 600 W · +150/+2500</td>
+              <td>20.23M</td>
+              <td>510.9 (code)</td>
+              <td>2,148 / 2,581</td>
+              <td>62,727</td>
+              <td>C=64</td>
+            </tr>
+            <tr>
+              <td>Ember v0.4.1 (325 W)</td>
+              <td class="wrap">WS · 325 W · +250/+6000</td>
+              <td class="jade">180.0M</td>
+              <td class="hi">366.8 / 582.5</td>
+              <td class="hi">2,767 / 4,392</td>
+              <td>49,329</td>
+              <td class="hi">C=1024</td>
+            </tr>
+            <tr>
+              <td>Ember v0.4.1 (600 W)</td>
+              <td class="wrap">WS · 600 W · +250/+6000</td>
+              <td class="jade">180.0M</td>
+              <td class="hi">595.2 (code)</td>
+              <td class="hi">3,245 / 5,313</td>
+              <td class="muted">—</td>
+              <td class="hi">C=1024</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="mission-control">
+      <h2>3. Live 240-Agent Multi-Hour Soaks &amp; Ember Mission Control</h2>
+      <p>
+        Ember ships a zero-dependency single-file telemetry deck (<code>tools/observability/ember_live.py</code>) designed as
+        a tribute to the late <strong>Gérald Genta (1931–2011)</strong>: brushed-titanium octagonal KPI wells,
+        <em>Petite Tapisserie</em> chart surfaces, live NVML GPU clocks/power/VF telemetry, and an inline SVG analog chronometer
+        tracking live decode velocity, split-seconds peak, GPU power envelope, prefix-cache warmth, and coaxial two-tier KV fill.
+      </p>
+      <figure class="figure-card">
+        <img src="../assets/ember_v041_mission_control.png" alt="Ember v0.4.1 Mission Control live 240-agent DeepSeek-V4.1-Flash soak dashboard showing 7,149 tok/s decode, 97.2% cached, 63.0/179.8M Two-Tier KV, and 0 errors" />
+        <figcaption class="figure-caption">
+          <strong>Figure 2 — Ember v0.4.1 Mission Control (Live 240-Agent Soak).</strong>
+          7,149 tok/s decode (31.9 tok/s/lane across 224 active lanes), 97.2% cached, 63.0 / 179.8M Two-Tier KV tokens
+          (VRAM 94.0% + Host-NUMA VMM 17.9%), 17.7% live Shadow EPLB deflection, 0 / 0 errors/rejects across 14,274 requests
+          (63 °C max; 1h rolling charts span 46 min at 325 W/card + 14 min at 375 W/card).
+        </figcaption>
+      </figure>
+      <p>
+        Over the completed <strong>11.5-hour 240-agent continuous soak</strong> (<code>v0.4.0</code>):
+        <code>198,584</code> completed requests, <code>26.79B</code> prompt tokens (<code>98.1%</code> cached),
+        <code>175.0M</code> output tokens, sustaining <strong><code>4,223 tok/s</code> decode + <code>12,057 tok/s</code> uncached prefill simultaneously</strong>,
+        <code>52.79M</code> PCIe VMM page migrations (<code>5.47 TiB</code>, <code>0</code> failures),
+        <code>223,614</code> live shadow swaps, and <code>0</code> server faults.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>4. Exactness, Quality Gates &amp; Raw Data</h2>
+      <p>
+        <strong>Quality gates (<code>v0.4.1</code>, 0 faults):</strong> <code>58/58</code> (<code>0</code> flips) first-token logits parity vs
+        <code>v0.4.0</code> (<code>median 3e-6 / max 1.2e-4</code>), <strong><code>57/58</code> (<code>98.3%</code>)</strong> STABLE-64 GSM8K,
+        <code>35/36</code> agentic coding, <code>32/32</code> wide concurrent tools + JSON, <code>2/2</code> vision,
+        <strong><code>8/8</code> (<code>100%</code>)</strong> <code>32k–256k</code> cold-prefill NIAH, and
+        <strong><code>900/900</code></strong> Aider Polyglot single-batch (<code>51.7% pass@1</code> / <code>89.6% pass@2</code>).
+      </p>
+      <div class="pill-row">
+        <a class="pill" href="https://github.com/ember-inference-engine/ember/blob/v0.4.1/BENCHMARKS.md" target="_blank" rel="noopener">Full BENCHMARKS.md ↗</a>
+        <a class="pill" href="https://github.com/ember-inference-engine/ember/tree/v0.4.1/data" target="_blank" rel="noopener">Raw CSVs ↗</a>
+        <a class="pill" href="https://github.com/ember-inference-engine/ember/blob/v0.4.1/BENCHMARK_COMMANDS.md" target="_blank" rel="noopener">Reproduction Commands ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div>EMBER INFERENCE ENGINE · APACHE-2.0 · DAVID SLUYS</div>
+    <div>
+      <a class="inline-link" href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub</a> ·
+      <a class="inline-link" href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face</a> ·
+      <a class="inline-link" href="https://discord.gg/ebasbwX28" target="_blank" rel="noopener">Discord</a> ·
+      <a class="inline-link" href="../sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Papers &amp; Technical Reports — Ember Inference Engine</title>
+  <meta name="description" content="Technical reports, PDFs, Zenodo DOI (10.5281/zenodo.25412470), and BibTeX citations for Dual-Catalog Elastic Parallelism (TP4 <-> DP4-EP4 + CP4) on commodity PCIe Blackwell GPUs." />
+  <link rel="canonical" href="https://ember-inference-engine.github.io/papers/" />
+  <meta property="og:title" content="Ember Technical Reports &amp; Papers" />
+  <meta property="og:description" content="Dual-Catalog Elastic Parallelism: Zero-Latency-Tax MoE Serving on Commodity PCIe Blackwell GPUs (Zenodo DOI 10.5281/zenodo.25412470)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ember-inference-engine.github.io/papers/" />
+  <meta property="og:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ember Technical Reports &amp; Papers" />
+  <meta name="twitter:description" content="Dual-Catalog Elastic Parallelism: Zero-Latency-Tax MoE Serving on Commodity PCIe Blackwell GPUs (Zenodo DOI 10.5281/zenodo.25412470)." />
+  <meta name="twitter:image" content="https://ember-inference-engine.github.io/assets/ember-social.png" />
+  <link rel="stylesheet" href="../styles/common.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Dual-Catalog Elastic Parallelism: Zero-Latency-Tax MoE Serving on Commodity PCIe Blackwell GPUs",
+  "author": {
+    "@type": "Person",
+    "name": "David Sluys"
+  },
+  "datePublished": "2026-12",
+  "identifier": "https://doi.org/10.5281/zenodo.25412470",
+  "url": "https://ember-inference-engine.github.io/papers/",
+  "encoding": {
+    "@type": "MediaObject",
+    "encodingFormat": "application/pdf",
+    "contentUrl": "https://ember-inference-engine.github.io/assets/dual_catalog_dp4_ep4_v040.pdf"
+  }
+}
+  </script>
+</head>
+<body class="subpage">
+  <header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../" aria-label="Ember Home">
+      <img class="nav-wordmark" src="../assets/ember-wordmark.svg" alt="ember" />
+      <img class="nav-craft" src="../assets/ember-craft.png" alt="" />
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="../benchmarks/">Benchmarks</a> <a href="../architecture/">Architecture</a> <a href="../papers/" class="active">Papers</a> <a href="../releases/">Releases</a> <a href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub</a> <a href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face</a>
+    </nav>
+  </div>
+</header>
+  <main class="page-wrap">
+    <p class="page-kicker">PUBLICATIONS &amp; PRIOR ART · ZENODO ARCHIVE</p>
+    <h1 class="page-title">Technical Reports</h1>
+    <p class="page-lead">
+      Primary-receipt systems papers documenting Dual-Catalog Elastic Parallelism, Two-Tier Host-NUMA CUDA VMM KV,
+      live <code>k4</code> Shadow Expert Load Balancing, and Blackwell SM120a PCIe Gen4 co-design.
+    </p>
+
+    <section class="section">
+      <h2>Technical Report #1 (v2) — Dual-Catalog Elastic Parallelism: Zero-Latency-Tax MoE Serving on Commodity PCIe Blackwell GPUs</h2>
+      <p>
+        <strong>Author:</strong> David Sluys · <strong>Categories:</strong> <code>cs.DC</code>, <code>cs.AI</code> ·
+        <strong>Date:</strong> December 2026 · <strong>Zenodo Concept DOI:</strong>
+        <a class="inline-link" href="https://doi.org/10.5281/zenodo.25412470" target="_blank" rel="noopener">10.5281/zenodo.25412470</a>
+      </p>
+      <p>
+        Demonstrates how single-head MLA KV layout invariance and in-place EP4-local MoE under TP4 Attention allow one signed
+        CUDA-graph package to execute <code>0.00 ms / 0 B</code> <code>Narrow → Wide</code> escalation and
+        <code>0.416–2.794 ms</code> overlapped PCIe P2P <code>Wide → Narrow</code> consolidation on 4× RTX PRO 6000 Blackwell GPUs
+        without NVLink—delivering <code>588.6 tok/s</code> at <code>C=1</code> and <code>14,300.4 tok/s</code> at <code>C=1024</code>
+        (<code>325 W/card</code>; extended to <code>14,670.7</code> / <code>18,554.6 tok/s</code> in <code>v0.4.1</code>) over
+        <code>180.0M</code> live KV tokens.
+      </p>
+      <div class="pill-row">
+        <a class="pill" href="../assets/dual_catalog_dp4_ep4_v040.pdf">Download v2 PDF (v0.4.0) ↓</a>
+        <a class="pill" href="../assets/ember-v0.3.0-paper.pdf">Download v1 PDF (v0.3.0) ↓</a>
+        <a class="pill" href="https://doi.org/10.5281/zenodo.25412470" target="_blank" rel="noopener">Zenodo DOI ↗</a>
+      </div>
+
+      <h3>BibTeX</h3>
+      <pre><code>@techreport{sluys2026dualcatalog,
+  author      = {David Sluys},
+  title       = {Dual-Catalog Elastic Parallelism: Zero-Latency-Tax MoE Serving on Commodity PCIe Blackwell GPUs},
+  institution = {Ember Inference Engine},
+  year        = {2026},
+  month       = {December},
+  doi         = {10.5281/zenodo.25412470},
+  url         = {https://doi.org/10.5281/zenodo.25412470}
+}</code></pre>
+    </section>
+
+    <section class="section">
+      <h2>Technical Report #2 (In Preparation) — Self-Hosted Silicon Co-Design</h2>
+      <p>
+        Documents the closed-loop autonomous engineering architecture in which Ember serves its own 240-agent engineering fleet
+        across multi-hour continuous runs to discover, test, and qualify Blackwell SM120a kernels, CUDA-graph export recipes,
+        and Rust runtime paths on real silicon. Manuscript in preparation pending next milestone validation.
+      </p>
+    </section>
+  </main>
+  <footer class="site-footer">
+  <div class="footer-inner">
+    <div>EMBER INFERENCE ENGINE · APACHE-2.0 · DAVID SLUYS</div>
+    <div>
+      <a class="inline-link" href="https://github.com/ember-inference-engine/ember" target="_blank" rel="noopener">GitHub</a> ·
+      <a class="inline-link" href="https://huggingface.co/ember-inference-engine" target="_blank" rel="noopener">Hugging Face</a> ·
+      <a class="inline-link" href="https://discord.gg/ebasbwX28" target="_blank" rel="noopener">Discord</a> ·
+      <a class="inline-link" href="../sitemap.xml">Sitemap</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
